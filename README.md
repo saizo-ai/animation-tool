@@ -1,88 +1,113 @@
-# Frame Forge
+<div align="center">
 
-A frame-by-frame animation **assembly** tool for games, built as a zero-dependency web app.
-MIT licensed — see [LICENSE](LICENSE).
-No drawing — you compose animations by placing, moving, rotating, scaling, and layering
-imported images. Every frame is a key frame; there is no tweening.
+# ▦ Frame Forge
 
-## Run it
+**A frame-by-frame animation assembly tool for game developers.**
 
-Open `index.html` directly in any modern browser, or serve the folder:
+Compose sprite animations by placing, transforming, and layering images — no drawing,
+no tweening, no dependencies. Runs entirely in your browser.
+
+[**▶ Try it live**](https://saizo-ai.github.io/animation-tool/) · [Report a bug](https://github.com/saizo-ai/animation-tool/issues)
+
+![MIT License](https://img.shields.io/badge/license-MIT-blue)
+![Zero Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen)
+![Vanilla JS](https://img.shields.io/badge/vanilla-JS%20%2B%20Canvas-f7df1e)
+![PRs Welcome](https://img.shields.io/badge/PRs-welcome-ff69b4)
+
+<img src="docs/screenshot.png" alt="Frame Forge editing a six-frame bouncing-ball animation, with onion skinning, per-frame layers, and an asset library" width="900">
+
+</div>
+
+---
+
+## Why
+
+Most animation tools are built around drawing and tweening. Game sprite work is often
+neither — you already have the art, and you want **every frame to be an explicit key
+frame** you fully control. Frame Forge is exactly that: import your PNGs, arrange them
+per frame on independent layers, preview, and export a clean PNG sequence or sprite
+sheet for your engine.
+
+## Features
+
+- 🎞️ **All key frames, no tweens** — every frame is independent and explicit
+- 🧅 **Onion skinning** — ghost the previous/next frame while you pose the current one
+- 🗂️ **Per-frame layers** — each frame owns its layer stack (add, reorder, hide, lock)
+- 🖼️ **Object library** — import PNG / JPG / GIF / WebP / BMP / SVG once, place anywhere
+- 📥 **Import as frames** — a numbered file sequence becomes an animation in one click
+- 🔧 **Full transforms** — move, rotate, scale, flip, opacity, z-order; numeric fields for exact values
+- 📌 **Pixel-perfect** — objects snap to the pixel grid; **Pixel mode** switches everything to nearest-neighbor for pixel art
+- ▶️ **Playback preview** — adjustable FPS, looping, scrubbing timeline with thumbnails
+- 📦 **Game-ready export** — zipped PNG sequence, or a sprite sheet + JSON frame metadata (ZIP encoder is built in — still zero dependencies)
+- 💾 **Autosave** — your project persists in browser storage between sessions
+- ↩️ **60-step undo/redo**, copy objects across frames, duplicate frames, keyboard-driven workflow
+
+## Quick start
+
+No build, no install:
 
 ```sh
-cd animation-tool
-python3 -m http.server 8000
-# → http://localhost:8000
+git clone https://github.com/saizo-ai/animation-tool.git
+open animation-tool/index.html        # or just double-click it
 ```
 
-Nothing to install; there are no dependencies and no network access.
+Or serve it if you prefer: `python3 -m http.server` → `http://localhost:8000`.
 
-## Workflow
+**Typical flow:** `Import as Frames` with a numbered PNG sequence (or `New` for a blank
+project) → drop extra sprites into the **Library** → pose each frame → `Space` to
+preview → `Export PNG Sequence`.
 
-1. **Start** — `New` for a blank project (choose canvas size, frame count, FPS), or
-   `Import as Frames` to turn a batch of PNGs (or JPG/GIF/WebP/BMP/SVG) into one frame
-   each. Importing into a fresh project adopts the first image's dimensions as the canvas
-   size. Files are sorted natural-numerically (`run_2.png` before `run_10.png`).
-2. **Build the library** — `Import to Library` (or drag & drop images onto the stage) to
-   add sprites/parts you'll place by hand. Drag & drop places them where you drop.
-3. **Compose each frame** — every frame has its own independent layer stack.
-   Place library assets, then move / rotate / scale / flip / reorder / delete them.
-4. **Preview** — Space to play, adjustable FPS, loop toggle, onion skin (`O`) shows
-   ghosts of the previous and next frames.
-5. **Export** — `Export PNG Sequence` downloads a `.zip` of numbered, transparent PNGs
-   (`name_0000.png`, …). `Export Sprite Sheet` downloads a packed sheet PNG plus a JSON
-   file with frame rectangles and FPS.
-
-Your project **auto-saves to browser storage** every few seconds and is restored when
-you come back — there is no Open/Save. (Dropping a previously exported project `.json`
-onto the stage still loads it.) Note: autosave lives in the browser profile for this
-folder, so very large projects can exceed the storage quota; a console warning appears
-if that happens.
-
-## Editing reference
+## Controls
 
 | Action | How |
 | --- | --- |
-| Select object | Click it on the stage, or click its chip in the Layers panel |
+| Select object | Click it, or click its chip in the Layers panel |
 | Cycle overlapping objects | Double-click the stack |
-| Move | Drag (Shift = axis lock), or arrow keys (Shift = ×10), or X/Y fields |
-| Rotate | Drag the round handle above the selection (Shift = 15° snaps) |
-| Scale | Drag a corner handle (Shift = uniform); negative scale mirrors |
-| Flip / reorder / opacity | Buttons and slider in the Object panel |
-| Copy object across frames | `→ Next Frame` / `→ All Frames` buttons |
-| Duplicate object / frame | `Cmd/Ctrl+D` / `Cmd/Ctrl+Shift+D` |
-| Copy & paste object (any frame) | `Cmd/Ctrl+C` / `Cmd/Ctrl+V` |
-| Delete object | `Delete` or `Backspace` |
-| Previous / next frame | `,` / `.` (also `Home` / `End`) |
+| Move | Drag (`Shift` = axis lock) or arrow keys (`Shift` = ×10) |
+| Rotate | Drag the round handle (`Shift` = 15° snaps) |
+| Scale | Drag a corner handle (`Shift` = uniform; negative mirrors) |
+| Copy object across frames | `→ Next Frame` / `→ All Frames` |
+| Duplicate object / frame | `⌘D` / `⌘⇧D` |
+| Copy / paste between frames | `⌘C` / `⌘V` |
+| Delete object | `Delete` |
+| Prev / next frame | `,` / `.` (`Home` / `End` for first/last) |
 | Play / pause | `Space` |
 | Onion skin | `O` |
-| Zoom | Pinch or `Ctrl/Cmd`+scroll on the stage (zooms at cursor), `+` / `-` / `F` (fit), toolbar buttons |
-| Undo / redo | `Cmd/Ctrl+Z` / `Cmd/Ctrl+Shift+Z` |
-| Resize library panel | Drag the divider on its right edge |
+| Zoom | Pinch or `Ctrl/⌘`+scroll (zooms at cursor), `+` / `-` / `F` fit |
+| Undo / redo | `⌘Z` / `⌘⇧Z` |
+| Resize Library panel | Drag its right edge |
 
-Layers are per frame: use ＋/🗑/▲/▼ under the Layers panel, the 👁 eye to hide, 🔒 to
-lock (locked layers ignore stage clicks), and double-click a name to rename. `Place in
-All` puts the selected library asset on every frame at once (handy for backgrounds).
+*(`⌘` = `Ctrl` on Windows/Linux)*
 
-## Files
+## Export formats
+
+| Format | Contents |
+| --- | --- |
+| **PNG sequence** | `name_0000.png` … one transparent PNG per frame, zipped |
+| **Sprite sheet** | One packed PNG + JSON with frame rects, size, and FPS |
+| **Project file** | Drop a previously exported `.json` onto the stage to load it (autosave normally handles persistence) |
+
+Exports render at exactly the project canvas size — no onion skins, selection outlines,
+or checkerboard.
+
+## How it's built
+
+Three files, ~2,000 lines, zero dependencies:
 
 - `index.html` — layout
-- `style.css` — styling
-- `app.js` — all logic, including a minimal built-in ZIP writer (stored entries) so
-  exports need no external libraries
+- `style.css` — dark UI theme
+- `app.js` — state, canvas rendering, hit-testing/transform math, timeline,
+  autosave, and a minimal ZIP writer (stored entries) for exports
 
-## Crispness
+The data model is deliberately simple: a project is `frames → layers → objects`, where
+an object is an asset reference plus `{x, y, rotation, scale, opacity}`. Assets are
+stored once and shared by reference.
 
-- Unrotated objects snap to the pixel grid when placed and after every drag, so art
-  never sits on half-pixel coordinates (which would blur it in previews **and** exports).
-- The **Pixel** toolbar toggle switches all rendering — stage, thumbnails, and exports —
-  to nearest-neighbor and displays the canvas unsmoothed when zoomed. Turn it on for
-  pixel art; leave it off for high-res art where smooth rotation/scaling looks better.
-  The setting is remembered.
+## Contributing
 
-## Notes
+Issues and PRs are welcome. The whole app is readable in one sitting — start with the
+data-model comment at the top of [`app.js`](app.js).
 
-- Project `.json` files embed every image as a data URL — they are self-contained and
-  portable, but large if your source art is large.
-- Export renders exactly the project canvas at 1×, with transparency preserved and
-  without onion skins, selection outlines, or the checkerboard.
+## License
+
+[MIT](LICENSE) © 2026 saizo-ai
