@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frame Forge — Animation Editor</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ======================= TOP TOOLBAR ======================= -->
+<header id="toolbar">
+  <div class="tb-group">
+    <span id="logo">▦ Frame Forge</span>
+  </div>
+  <div class="tb-group">
+    <button id="btn-new" title="New project (work is auto-saved in the browser)">New</button>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tb-group">
+    <button id="btn-import-frames" title="Each selected image becomes a new frame">Import as Frames</button>
+    <button id="btn-import-library" title="Add images to the object library for manual placement">Import to Library</button>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tb-group">
+    <button id="btn-export-seq" title="Export every frame as a numbered PNG inside a .zip">Export PNG Sequence</button>
+    <button id="btn-export-sheet" title="Export all frames packed into one sprite-sheet PNG (+ JSON metadata)">Export Sprite Sheet</button>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tb-group">
+    <button id="btn-undo" title="Undo (Ctrl/Cmd+Z)">↩</button>
+    <button id="btn-redo" title="Redo (Ctrl/Cmd+Shift+Z)">↪</button>
+    <button id="btn-onion" title="Onion skin: ghost of previous/next frame (O)">Onion</button>
+    <button id="btn-pixel" title="Pixel mode: crisp nearest-neighbor rendering (best for pixel art; affects preview and export)">Pixel</button>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tb-group">
+    <label>Canvas
+      <input id="inp-width" type="number" min="1" max="8192" value="512"> ×
+      <input id="inp-height" type="number" min="1" max="8192" value="512">
+    </label>
+    <button id="btn-resize" title="Apply canvas size">Apply</button>
+  </div>
+  <div class="tb-group" id="zoom-group">
+    <button id="btn-zoom-out" title="Zoom out (-)">−</button>
+    <span id="zoom-label">100%</span>
+    <button id="btn-zoom-in" title="Zoom in (+)">+</button>
+    <button id="btn-zoom-fit" title="Fit stage to window (F)">Fit</button>
+  </div>
+</header>
+
+<!-- ======================= MAIN 3-COLUMN AREA ======================= -->
+<main id="main">
+
+  <!-- ---- LEFT: asset library ---- -->
+  <aside id="assets-panel">
+    <div class="panel-title">Library
+      <span class="panel-hint">dbl-click to place</span>
+    </div>
+    <div id="asset-list"></div>
+    <div class="panel-actions">
+      <button id="btn-place" title="Place selected asset on the active layer of the current frame">Place</button>
+      <button id="btn-place-all" title="Place selected asset on the active layer of EVERY frame">Place in All</button>
+      <button id="btn-asset-delete" title="Remove selected asset from the library (must be unused)">Delete</button>
+    </div>
+  </aside>
+  <div id="splitter" title="Drag to resize the library"></div>
+
+  <!-- ---- CENTER: stage + playback + timeline ---- -->
+  <section id="center">
+    <div id="stage-wrap">
+      <canvas id="stage" width="512" height="512"></canvas>
+      <div id="drop-hint">Drop images here<br><small>images → library &nbsp;•&nbsp; .json → open project</small></div>
+    </div>
+
+    <div id="playback-bar">
+      <button id="btn-first" title="First frame (Home)">⏮</button>
+      <button id="btn-prev" title="Previous frame (,)">◀</button>
+      <button id="btn-play" title="Play / pause (Space)">▶</button>
+      <button id="btn-next" title="Next frame (.)">▶|</button>
+      <button id="btn-last" title="Last frame (End)">⏭</button>
+      <label>FPS <input id="inp-fps" type="number" min="1" max="120" value="12"></label>
+      <label class="chk"><input id="inp-loop" type="checkbox" checked> Loop</label>
+      <span id="frame-label">Frame 1 / 1</span>
+      <span class="flex-spacer"></span>
+      <button id="btn-frame-add" title="Add empty frame after current">＋ Frame</button>
+      <button id="btn-frame-dup" title="Duplicate current frame (Ctrl/Cmd+Shift+D)">⧉ Duplicate</button>
+      <button id="btn-frame-left" title="Move frame earlier">◀ Move</button>
+      <button id="btn-frame-right" title="Move frame later">Move ▶</button>
+      <button id="btn-frame-del" title="Delete current frame">🗑 Frame</button>
+    </div>
+
+    <div id="timeline"></div>
+  </section>
+
+  <!-- ---- RIGHT: layers + properties ---- -->
+  <aside id="right-panel">
+    <div class="panel-title">Layers <span class="panel-hint">this frame only</span></div>
+    <div id="layer-list"></div>
+    <div class="panel-actions">
+      <button id="btn-layer-add" title="Add layer above active">＋</button>
+      <button id="btn-layer-del" title="Delete active layer">🗑</button>
+      <button id="btn-layer-up" title="Move active layer up">▲</button>
+      <button id="btn-layer-down" title="Move active layer down">▼</button>
+    </div>
+
+    <div class="panel-title">Object</div>
+    <div id="props-panel">
+      <div id="props-empty">Nothing selected.<br><small>Click an object on the stage.</small></div>
+      <div id="props-form" hidden>
+        <div class="prop-row"><label>X</label><input id="prop-x" type="number" step="1"></div>
+        <div class="prop-row"><label>Y</label><input id="prop-y" type="number" step="1"></div>
+        <div class="prop-row"><label>Rotation°</label><input id="prop-rot" type="number" step="1"></div>
+        <div class="prop-row"><label>Scale X</label><input id="prop-sx" type="number" step="0.05"></div>
+        <div class="prop-row"><label>Scale Y</label><input id="prop-sy" type="number" step="0.05"></div>
+        <div class="prop-row"><label>Opacity</label><input id="prop-op" type="range" min="0" max="1" step="0.01"></div>
+        <div class="prop-btns">
+          <button id="btn-flip-h" title="Flip horizontally">⇋ Flip H</button>
+          <button id="btn-flip-v" title="Flip vertically">⇵ Flip V</button>
+          <button id="btn-obj-front" title="Bring to front within layer">To Front</button>
+          <button id="btn-obj-back" title="Send to back within layer">To Back</button>
+          <button id="btn-obj-dup" title="Duplicate object (Ctrl/Cmd+D)">Duplicate</button>
+          <button id="btn-obj-del" title="Delete object (Del)">Delete</button>
+          <button id="btn-copy-next" title="Copy this object into the next frame (same layer position)">→ Next Frame</button>
+          <button id="btn-copy-all" title="Copy this object into every other frame">→ All Frames</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- ======================= NEW PROJECT MODAL ======================= -->
+<div id="modal-backdrop" hidden>
+  <div id="modal">
+    <h2>New Project</h2>
+    <div class="prop-row"><label>Name</label><input id="new-name" type="text" value="animation"></div>
+    <div class="prop-row"><label>Width</label><input id="new-width" type="number" min="1" max="8192" value="512"></div>
+    <div class="prop-row"><label>Height</label><input id="new-height" type="number" min="1" max="8192" value="512"></div>
+    <div class="prop-row"><label>Frames</label><input id="new-frames" type="number" min="1" max="999" value="8"></div>
+    <div class="prop-row"><label>FPS</label><input id="new-fps" type="number" min="1" max="120" value="12"></div>
+    <div class="modal-btns">
+      <button id="new-cancel">Cancel</button>
+      <button id="new-create" class="primary">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- hidden file inputs -->
+<input id="file-images" type="file" accept="image/*" multiple hidden>
+
+<script src="app.js"></script>
+</body>
+</html>
